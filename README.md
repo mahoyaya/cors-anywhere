@@ -3,6 +3,8 @@
 
 **CORS Anywhere** is a NodeJS proxy which adds CORS headers to the proxied request.
 
+To develop and test with Node.js 24, run `npm install`, `npm run lint`, and `npm test`.
+
 The url to proxy is literally taken from the path, validated and proxied. The protocol
 part of the proxied URI is optional, and defaults to "http". If port 443 is specified,
 the protocol defaults to "https".
