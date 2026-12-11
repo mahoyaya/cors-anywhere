@@ -39,6 +39,31 @@ function stopServer(done) {
   cors_anywhere = null;
 }
 
+describe('Server timeout compatibility', function() {
+  it('preserves the original HTTP and HTTPS defaults', function() {
+    var servers = [createServer(), createServer({httpsOptions: {}})];
+    servers.forEach(function(server) {
+      if (typeof server.requestTimeout === 'number') {
+        assert.strictEqual(server.requestTimeout, 0);
+      }
+      if (typeof server.keepAliveTimeoutBuffer === 'number') {
+        assert.strictEqual(server.keepAliveTimeoutBuffer, 0);
+      }
+    });
+  });
+
+  it('honors explicit HTTPS timeout options', function() {
+    var server = createServer({httpsOptions: {
+      requestTimeout: 60000,
+      keepAliveTimeoutBuffer: 2000,
+    }});
+    // Constructor support differs across Node versions.
+    var nativeServer = https.createServer({requestTimeout: 60000, keepAliveTimeoutBuffer: 2000});
+    assert.strictEqual(server.requestTimeout, nativeServer.requestTimeout);
+    assert.strictEqual(server.keepAliveTimeoutBuffer, nativeServer.keepAliveTimeoutBuffer);
+  });
+});
+
 describe('Basic functionality', function() {
   before(function() {
     cors_anywhere = createServer();
